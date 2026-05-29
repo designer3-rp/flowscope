@@ -45,6 +45,10 @@ const Icons = {
   external: svg(["M14 4h6v6", "M20 4 10 14", "M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"]),
   search: svg(["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "m20 20-3.5-3.5"]),
   workflow: svg(["M4 5h5v4H4z", "M15 15h5v4h-5z", "M9 7h4a2 2 0 0 1 2 2v6"]),
+  save:    svg(["M5 4h11l3 3v13H5z", "M8 4v5h7V4", "M8 20v-6h8v6"]),
+  restore: svg(["M4 10a8 8 0 1 1 1 5", "M4 5v5h5"]),
+  note:    svg(["M7 4h10a2 2 0 0 1 2 2v8l-5 5H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M14 19v-4a1 1 0 0 1 1-1h4"]),
+  layout:  svg(["M4 5h16v14H4z", "M4 10h16", "M10 10v9"]),
 };
 
 /* ---- node category resolution ---- */

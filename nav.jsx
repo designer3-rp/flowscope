@@ -4,21 +4,22 @@ const { useState: useStateN, useRef: useRefN } = React;
 /* ---------- Brand ---------- */
 function Brand({ onClick }) {
   return h("div", { className: "brand", onClick, style: onClick ? { cursor: "pointer" } : null },
-    h("div", { className: "brand-mark" }, h(Icons.workflow, { size: 18 })),
+    h("img", { src: "logo.svg", width: 30, height: 30, alt: "Flowscope", className: "brand-logo" }),
     h("div", { className: "brand-name" }, "Flowscope", h("small", null, "n8n viewer"))
   );
 }
 
 /* ---------- Top bar (desktop) ---------- */
 function TopBar({ workflow, onOpenDrawer, onImport, onExport }) {
-  const meta = workflow ? getNodeMeta((workflow.data.nodes && workflow.data.nodes[0] || {}).type) : null;
+  const meta = workflow ? getNodeMeta(((workflow.data.nodes || [])[0] || {}).type) : null;
+  const nodeCount = (workflow && (workflow.data.nodes || []).filter(n => !/stickynote$/i.test(String(n.type || ""))).length) || 0;
   return h("header", { className: "bar" },
     h(Brand, null),
     h("div", { className: "bar-center" },
       workflow && h("button", { className: "wf-pill", onClick: onOpenDrawer },
         h("span", { className: "dot", style: { background: meta ? meta.color : "var(--cat-trigger)" } }),
         h("span", { className: "nm" }, workflow.name),
-        h("span", { className: "ct" }, (workflow.data.nodes || []).length + " nós"),
+        h("span", { className: "ct" }, nodeCount + " nós"),
         h(Icons.chevron, { size: 15, className: "chev" })
       )
     ),
@@ -43,7 +44,7 @@ function BottomBar({ workflow, drawerOpen, onOpenDrawer, onImport, onExport }) {
 }
 
 /* ---------- Workflows drawer ---------- */
-function WorkflowsDrawer({ workflows, currentId, onSelect, onDelete, onExport, onImport, onClose }) {
+function WorkflowsDrawer({ workflows, currentId, onSelect, onDelete, onExport, onImport, onClose, onBackup, onRestore }) {
   return h(React.Fragment, null,
     h("div", { className: "drawer-scrim", onClick: onClose }),
     h("aside", { className: "drawer" },
@@ -54,12 +55,16 @@ function WorkflowsDrawer({ workflows, currentId, onSelect, onDelete, onExport, o
       h("div", { className: "drawer-import" },
         h("button", { className: "btn primary", onClick: onImport }, h(Icons.import, { size: 17 }), "Importar workflow (.json)")
       ),
+      h("div", { className: "drawer-backup" },
+        h("button", { className: "btn ghost sm", onClick: onBackup }, h(Icons.save, { size: 15 }), "Backup"),
+        h("button", { className: "btn ghost sm", onClick: onRestore }, h(Icons.restore, { size: 15 }), "Restaurar")
+      ),
       h("div", { className: "drawer-list" },
         workflows.length === 0
           ? h("div", { className: "drawer-empty" }, "Nenhum workflow ainda.", h("br"), "Importe um arquivo .json do n8n para começar.")
-          : workflows.map((wf) => {
+          : workflows.map(wf => {
               const active = wf.id === currentId;
-              const n = (wf.data.nodes || []).length;
+              const n = (wf.data.nodes || []).filter(nd => !/stickynote$/i.test(String(nd.type || ""))).length;
               return h("div", { key: wf.id, className: "wf-row" + (active ? " active" : ""), onClick: () => onSelect(wf.id) },
                 h("div", { className: "wf-ico" }, h(Icons.flow, { size: 19 })),
                 h("div", { className: "wf-meta" },
@@ -67,8 +72,8 @@ function WorkflowsDrawer({ workflows, currentId, onSelect, onDelete, onExport, o
                   h("div", { className: "wf-sub" }, n + " nó" + (n === 1 ? "" : "s") + " · " + relTime(wf.createdAt))
                 ),
                 h("div", { className: "wf-acts" },
-                  h("button", { className: "iconbtn", title: "Exportar", onClick: (e) => { e.stopPropagation(); onExport(wf); } }, h(Icons.download, { size: 15 })),
-                  h("button", { className: "iconbtn danger", title: "Remover", onClick: (e) => { e.stopPropagation(); onDelete(wf); } }, h(Icons.trash, { size: 15 }))
+                  h("button", { className: "iconbtn", title: "Exportar", onClick: e => { e.stopPropagation(); onExport(wf); } }, h(Icons.download, { size: 15 })),
+                  h("button", { className: "iconbtn danger", title: "Remover", onClick: e => { e.stopPropagation(); onDelete(wf); } }, h(Icons.trash, { size: 15 }))
                 )
               );
             })
@@ -93,8 +98,8 @@ function EmptyState({ onImport, dragging }) {
 function EmbedBadge({ workflows, currentId, onSelect }) {
   const [open, setOpen] = useStateN(false);
   return h("div", { className: "embed-badge" },
-    h("button", { className: "eb-btn", onClick: () => setOpen((o) => !o) },
-      h("span", { className: "brand-mark", style: { width: 26, height: 26, borderRadius: 7 } }, h(Icons.workflow, { size: 15 })),
+    h("button", { className: "eb-btn", onClick: () => setOpen(o => !o) },
+      h("img", { src: "logo.svg", width: 24, height: 24, alt: "Flowscope", style: { borderRadius: 6 } }),
       "Flowscope",
       h(Icons.chevron, { size: 14, style: { transform: open ? "rotate(180deg)" : "none", transition: "transform .15s", color: "var(--text-3)" } })
     ),
@@ -103,7 +108,7 @@ function EmbedBadge({ workflows, currentId, onSelect }) {
       h("div", { className: "embed-pop", style: { position: "relative", zIndex: 2 } },
         h("div", { className: "ep-head" }, "Workflows"),
         h("div", { className: "ep-list" },
-          workflows.map((wf) =>
+          workflows.map(wf =>
             h("div", { key: wf.id, className: "wf-row" + (wf.id === currentId ? " active" : ""), onClick: () => { onSelect(wf.id); setOpen(false); } },
               h("div", { className: "wf-ico" }, h(Icons.flow, { size: 17 })),
               h("div", { className: "wf-meta" }, h("div", { className: "wf-nm" }, wf.name), h("div", { className: "wf-sub" }, (wf.data.nodes || []).length + " nós"))
