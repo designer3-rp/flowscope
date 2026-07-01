@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background-color: #F4F6FB;
+  color: #2B2D42;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Botão 3D estilo "tecla" — tem borda inferior grossa que some ao apertar */
+  .btn3d {
+    @apply relative rounded-pill font-extrabold text-white transition-all duration-75;
+    box-shadow: 0 5px 0 0 var(--btn-shadow, #1E4FD0);
+  }
+  .btn3d:active { transform: translateY(4px); box-shadow: 0 1px 0 0 var(--btn-shadow, #1E4FD0); }
+
+  /* Card 3D — profundidade com borda inferior */
+  .card3d { @apply rounded-card bg-card; box-shadow: 0 6px 0 0 #E2E6F0, 0 10px 18px rgba(43,45,66,0.10); }
+  .card3d-press { transition: transform .08s ease, box-shadow .08s ease; }
+  .card3d-press:active { transform: translateY(3px); box-shadow: 0 3px 0 0 #E2E6F0, 0 6px 12px rgba(43,45,66,0.10); }
+}
+
+/* ---------- KEYFRAMES ---------- */
+@keyframes foil { 0% { transform: translateX(-130%) skewX(-18deg);} 100% { transform: translateX(320%) skewX(-18deg);} }
+@keyframes floatY { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-9px);} }
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 18px 44px rgba(255,200,61,.25), 0 0 0 0 rgba(255,200,61,0);}
+  50%     { box-shadow: 0 22px 54px rgba(255,200,61,.36), 0 0 44px 6px rgba(255,200,61,.40);}
+}
+@keyframes popIn { 0% {opacity:0; transform:scale(.84) translateY(18px);} 60%{opacity:1; transform:scale(1.03) translateY(-3px);} 100%{opacity:1; transform:scale(1) translateY(0);} }
+@keyframes infoIn { from {opacity:0; transform:translateY(14px);} to {opacity:1; transform:none;} }
+@keyframes novaPop { 0%{opacity:0; transform:scale(0) rotate(-14deg);} 70%{opacity:1; transform:scale(1.2) rotate(5deg);} 100%{opacity:1; transform:scale(1) rotate(0);} }
+@keyframes sparkle { 0%{opacity:0; transform:scale(0) translateY(0);} 25%{opacity:1;} 100%{opacity:0; transform:scale(1.5) translateY(-34px);} }
+@keyframes sparkleGold { 0%{opacity:0; transform:scale(0) rotate(0);} 30%{opacity:1;} 100%{opacity:0; transform:scale(1.8) translateY(-48px) rotate(45deg);} }
+@keyframes growBar { from { width:0 !important; } }
+@keyframes hintPulse { 0%,100%{opacity:.55;} 50%{opacity:1;} }
+@keyframes bounceIn { 0%{opacity:0; transform:scale(.6) translateY(20px);} 55%{opacity:1; transform:scale(1.08) translateY(-4px);} 100%{transform:scale(1) translateY(0);} }
+@keyframes legendFlash { 0%{opacity:0;} 15%{opacity:.7;} 100%{opacity:0;} }
+@keyframes legendGlow {
+  0%,100% { box-shadow: 0 0 40px 8px rgba(255,200,61,.45), 0 0 80px 20px rgba(122,249,255,.20);}
+  50%     { box-shadow: 0 0 70px 20px rgba(255,200,61,.65), 0 0 120px 40px rgba(122,249,255,.35);}
+}
+@keyframes shake { 0%,100%{transform:translateX(0) rotate(0);} 15%{transform:translateX(-6px) rotate(-2deg);} 35%{transform:translateX(6px) rotate(2deg);} 55%{transform:translateX(-4px) rotate(-1deg);} 75%{transform:translateX(4px) rotate(1deg);} }
+@keyframes wobble { 0%,100%{transform:rotate(0);} 25%{transform:rotate(1.2deg);} 75%{transform:rotate(-1.2deg);} }
+@keyframes flip3d { 0%{opacity:0; transform:perspective(600px) rotateY(90deg) scale(.9);} 60%{opacity:1; transform:perspective(600px) rotateY(-8deg) scale(1.02);} 100%{opacity:1; transform:perspective(600px) rotateY(0) scale(1);} }
+
+/* ---------- UTILS ---------- */
+.foil { position: relative; overflow: hidden; }
+.foil::after { content:""; position:absolute; top:-30%; left:0; width:45%; height:160%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: foil 4.5s linear infinite; pointer-events:none; }
+.foil-holo::after { background:linear-gradient(90deg, transparent, rgba(122,249,255,.45), rgba(255,200,61,.5), transparent); animation: foil 3.4s linear infinite; }
+.float { animation: floatY 3.6s ease-in-out infinite; }
+.glow-gold { animation: glowPulse 2.8s ease-in-out infinite; }
+.legend-frame { box-shadow: 0 0 0 3px #FFC83D, 0 12px 34px rgba(255,200,61,.40); }
+.legend-glow-fx { animation: legendGlow 2.6s ease-in-out infinite; }
+.legend-flash { animation: legendFlash .4s ease-out forwards; pointer-events:none; }
+.animate-pop { animation: popIn .55s cubic-bezier(.2,.9,.25,1.1) both; }
+.animate-info { animation: infoIn .5s ease both; }
+.bounce-in { animation: bounceIn .5s cubic-bezier(.2,.9,.25,1.2) both; }
+.nova-pop { animation: novaPop .55s cubic-bezier(.2,.9,.25,1.1) .25s both; }
+.bar-fill { animation: growBar 1s ease both; }
+.hint-pulse { animation: hintPulse 1.8s ease-in-out infinite; }
+.shake { animation: shake .45s ease both; }
+.wobble-idle { animation: wobble 3.8s ease-in-out infinite; }
+.flip-in { animation: flip3d .55s cubic-bezier(.2,.9,.25,1.1) both; }
+.press { transition: transform .12s ease; }
+.press:active { transform: scale(.97); }
+
+/* Com "Reduzir Movimento" ligado: corta só o movimento contínuo/forte,
+   mas mantém glow e as entradas para o app não ficar sem vida. */
+
+/* ---------- SPLASH / LOADING ---------- */
+@keyframes splashPop { 0%{opacity:0; transform:scale(.7);} 60%{opacity:1; transform:scale(1.06);} 100%{transform:scale(1);} }
+@keyframes splashDot { 0%,100%{opacity:.3; transform:translateY(0);} 50%{opacity:1; transform:translateY(-6px);} }
+.splash-pop { animation: splashPop .5s cubic-bezier(.2,.9,.25,1.2) both; }
+.splash-dot { animation: splashDot 1s ease-in-out infinite; }
+
+/* ---------- SUPER LEGEND (sócios) ---------- */
+/* tremidinha/chacoalhada mais longa e intensa que abre o reveal */
+@keyframes superShake {
+  0%,100% { transform: translateX(0) rotate(0); }
+  10% { transform: translateX(-8px) rotate(-3deg); }
+  20% { transform: translateX(8px) rotate(3deg); }
+  30% { transform: translateX(-7px) rotate(-2.5deg); }
+  40% { transform: translateX(7px) rotate(2.5deg); }
+  50% { transform: translateX(-5px) rotate(-2deg); }
+  60% { transform: translateX(5px) rotate(2deg); }
+  70% { transform: translateX(-3px) rotate(-1deg); }
+  85% { transform: translateX(3px) rotate(1deg); }
+}
+@keyframes superGlow {
+  0%,100% { box-shadow: 0 0 0 3px #FFC83D, 0 0 40px 10px rgba(255,200,61,.50), 0 0 90px 24px rgba(255,160,0,.22); }
+  50%     { box-shadow: 0 0 0 3px #FFE08A, 0 0 70px 20px rgba(255,210,90,.78), 0 0 130px 44px rgba(255,160,0,.35); }
+}
+@keyframes superFlash {
+  0% { opacity: 0; } 12% { opacity: .9; } 100% { opacity: 0; }
+}
+.super-shake { animation: superShake .9s cubic-bezier(.36,.07,.19,.97) both; }
+.super-glow  { animation: superGlow 2.2s ease-in-out infinite; }
+.super-flash { animation: superFlash .7s ease-out forwards; pointer-events: none; }
+
+/* ---------- SUPER: partículas de luz reais (sparkle) ---------- */
+.spk { position: absolute; pointer-events: none; will-change: transform, opacity; animation: spkTwinkle 1.7s ease-in-out infinite; }
+.spk .core { position: absolute; inset: 0; border-radius: 999px;
+  background: radial-gradient(circle, #fff 0%, #FFE9A8 35%, rgba(255,200,61,.6) 60%, rgba(255,200,61,0) 75%);
+  filter: drop-shadow(0 0 6px rgba(255,210,90,.95)); }
+.spk .ray, .spk .ray2 { position: absolute; left: 50%; top: 50%; border-radius: 2px; transform-origin: center; }
+.spk .ray  { width: 2px; height: 150%; transform: translate(-50%,-50%); background: linear-gradient(to top, rgba(255,240,200,0), rgba(255,240,200,.95), rgba(255,240,200,0)); }
+.spk .ray2 { height: 2px; width: 150%; transform: translate(-50%,-50%); background: linear-gradient(to right, rgba(255,240,200,0), rgba(255,240,200,.95), rgba(255,240,200,0)); }
+@keyframes spkTwinkle {
+  0%   { opacity: 0; transform: scale(.2) rotate(0deg); }
+  35%  { opacity: 1; transform: scale(1) rotate(25deg); }
+  60%  { opacity: .55; transform: scale(.7) rotate(40deg); }
+  100% { opacity: 0; transform: scale(.25) rotate(60deg); }
+}
